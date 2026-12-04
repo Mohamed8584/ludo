@@ -56,7 +56,7 @@ body {
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 500px;
+  max-width: 520px;
 }
 
 .top-bar {
@@ -64,9 +64,13 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  padding: 8px 14px;
+  background: rgba(15, 23, 42, 0.85);
+  border-radius: 14px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 800;
   color: #fde047;
 }
 
@@ -74,91 +78,19 @@ body {
   background: #dc2626;
   color: white;
   border: none;
-  padding: 4px 12px;
+  padding: 2px 10px;
   border-radius: 8px;
   cursor: pointer;
   font-weight: bold;
 }
 
-.players-row {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 6px 0;
-}
-
-.club-pod {
-  flex: 1;
-  height: 58px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 2px solid #334155;
-  border-radius: 16px;
-  padding: 0 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  opacity: 0.5;
-  transition: all 0.3s ease;
-}
-
-.club-pod.active-turn {
-  opacity: 1;
-  transform: scale(1.03);
-  background: #1e293b;
-}
-.red-pod.active-turn { border-color: #ef4444; box-shadow: 0 0 18px rgba(239, 68, 68, 0.6); }
-.green-pod.active-turn { border-color: #22c55e; box-shadow: 0 0 18px rgba(34, 197, 94, 0.6); }
-.yellow-pod.active-turn { border-color: #eab308; box-shadow: 0 0 18px rgba(234, 179, 8, 0.6); }
-.blue-pod.active-turn { border-color: #3b82f6; box-shadow: 0 0 18px rgba(59, 130, 246, 0.6); }
-
-.p-title { font-weight: 900; font-size: 15px; }
-.avatar { font-size: 20px; }
-
-.dice-dock {
-  width: 46px;
-  height: 46px;
-  background: rgba(0,0,0,0.35);
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* النرد 3D المتحرك */
-.dice-3d {
-  width: 44px;
-  height: 44px;
-  background: linear-gradient(145deg, #ffffff, #cbd5e1);
-  color: #0f172a;
-  border-radius: 11px;
-  border: 2px solid #f59e0b;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-  font-weight: 900;
-  cursor: pointer;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.6);
-  transition: transform 0.2s;
-}
-
-.dice-spinning {
-  animation: spin3d 0.35s linear infinite;
-}
-
-@keyframes spin3d {
-  0% { transform: rotate(0deg) scale(1.15); }
-  50% { transform: rotate(180deg) scale(1.25); }
-  100% { transform: rotate(360deg) scale(1.15); }
-}
-
 .board-frame {
+  position: relative;
   width: 100%;
   padding: 6px;
   background: linear-gradient(135deg, #f59e0b, #b45309);
   border-radius: 18px;
-  box-shadow: 0 15px 35px rgba(0,0,0,0.8);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.85);
 }
 
 canvas {
@@ -171,9 +103,40 @@ canvas {
   cursor: pointer;
 }
 
+/* النرد الواحد المتحرك جوه البوردة */
+.dice-3d {
+  position: absolute;
+  width: 11%;
+  height: 11%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(145deg, #ffffff, #e2e8f0);
+  color: #0f172a;
+  border-radius: 12px;
+  border: 3px solid #f59e0b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.65);
+  transition: top 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), left 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 10;
+}
+
+.dice-spinning {
+  animation: spin3d 0.35s linear infinite;
+}
+
+@keyframes spin3d {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(1.2); }
+  50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.3); }
+  100% { transform: translate(-50%, -50%) rotate(360deg) scale(1.2); }
+}
+
 #status-log {
-  margin-top: 8px;
-  font-size: 15px;
+  margin-top: 12px;
+  font-size: 16px;
   font-weight: 900;
   color: #fbbf24;
   text-align: center;
