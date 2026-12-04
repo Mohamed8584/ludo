@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ليدو الفرق | Ludo Teams Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- شاشة اختيار المود -->
+  <div id="lobby">
+    <h1>🎲 ليدو الفرق PRO</h1>
+    <p class="subtitle">نظام تحالف حقيقي: احمِ زميلك واكسبوا معاً!</p>
+    <button class="mode-btn btn-2v2" onclick="startGame('2v2')">🛡️ مود 2 ضد 2 (تحالف وحماية)</button>
+    <button class="mode-btn btn-ffa" onclick="startGame('FFA')">⚔️ مود الكل ضد الكل (FFA)</button>
+  </div>
+
+  <!-- شاشة اللعبة -->
+  <div id="game-container">
+    <div class="header-bar">
+      <div id="turn-badge" class="turn-badge">دور: الأحمر</div>
+      <div id="team-label" class="team-text"></div>
+      <button class="exit-btn" onclick="location.reload()">خروج</button>
+    </div>
+
+    <canvas id="board" width="600" height="600"></canvas>
+
+    <div class="controls-bar">
+      <button id="roll-btn" onclick="rollDice()">ارمي النرد 🎲</button>
+      <div id="dice-display" class="dice-box">?</div>
+    </div>
+    <div id="status-log">اضغط على "ارمي النرد" لبدء اللعب</div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
