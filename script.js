@@ -171,34 +171,123 @@ function updateTurnUI() {
 }
 
 function setLog(txt) { document.getElementById('status-log').innerText = txt; }
-
 function drawBoard() {
   ctx.clearRect(0, 0, 600, 600);
-  for (let r = 0; r < 15; r++) for (let c = 0; c < 15; c++) { ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5; ctx.strokeRect(c * CELL, r * CELL, CELL, CELL); }
+  
+  // 1. رسم شبكة المربعات
+  for (let r = 0; r < 15; r++) {
+    for (let c = 0; c < 15; c++) {
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(c * CELL, r * CELL, CELL, CELL);
+    }
+  }
+
+  // 2. تلوين مسارات الفوز ونقاط البداية
   HOME_PATHS[0].forEach(i => fillCell(i[0], i[1], '#fca5a5')); fillCell(6, 1, '#dc2626');
   HOME_PATHS[1].forEach(i => fillCell(i[0], i[1], '#86efac')); fillCell(1, 8, '#16a34a');
   HOME_PATHS[2].forEach(i => fillCell(i[0], i[1], '#fde047')); fillCell(8, 13, '#ca8a04');
   HOME_PATHS[3].forEach(i => fillCell(i[0], i[1], '#93c5fd')); fillCell(13, 6, '#2563eb');
 
+  // 3. توضيح مربعات الأمان والنجوم بشكل بارز جداً
   SAFE_INDICES.forEach(idx => {
     let r = MAIN_PATH[idx][0], c = MAIN_PATH[idx][1];
-    ctx.fillStyle = idx % 13 === 0 ? '#ffffff' : '#64748b'; ctx.font = 'bold 22px Arial'; ctx.fillText('★', c * CELL + 10, r * CELL + 28);
+    let isStartCell = (idx % 13 === 0);
+    
+    // تلوين خلفية مربع النجمة العادي بلون رمادي واضح
+    if (!isStartCell) {
+      fillCell(r, c, '#e2e8f0');
+      ctx.strokeStyle = '#94a3b8';
+      ctx.strokeRect(c * CELL + 1, r * CELL + 1, CELL - 2, CELL - 2);
+    }
+
+    // رسم النجمة كبيرة وواضحة
+    ctx.font = 'bold 26px Arial';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = isStartCell ? '#ffffff' : '#f59e0b';
+    ctx.fillText('★', c * CELL + 20, r * CELL + 21);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = isStartCell ? '#000000' : '#b45309';
+    ctx.strokeText('★', c * CELL + 20, r * CELL + 21);
   });
 
-  drawBase(0, 0, '#dc2626', '#fee2e2', 0); drawBase(0, 9, '#16a34a', '#dcfce7', 1);
-  drawBase(9, 9, '#ca8a04', '#fef9c3', 2); drawBase(9, 0, '#2563eb', '#dbeafe', 3);
+  // 4. رسم البيوت الأربعة ومثلثات المنتصف
+  drawBase(0, 0, '#dc2626', '#fee2e2', 0);
+  drawBase(0, 9, '#16a34a', '#dcfce7', 1);
+  drawBase(9, 9, '#ca8a04', '#fef9c3', 2);
+  drawBase(9, 0, '#2563eb', '#dbeafe', 3);
 
-  const tris = new Array({ pts: [[240,240],[360,240]], color: '#16a34a' }, { pts: [[360,240],[360,360]], color: '#ca8a04' }, { pts: [[360,360],[240,360]], color: '#2563eb' }, { pts: [[240,360],[240,240]], color: '#dc2626' });
-  tris.forEach(t => { ctx.beginPath(); ctx.moveTo(300, 300); ctx.lineTo(t.pts[0][0], t.pts[0][1]); ctx.lineTo(t.pts[1][0], t.pts[1][1]); ctx.closePath(); ctx.fillStyle = t.color; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); });
+  const tris = new Array(
+    { pts: [[240,240],[360,240]], color: '#16a34a' },
+    { pts: [[360,240],[360,360]], color: '#ca8a04' },
+    { pts: [[360,360],[240,360]], color: '#2563eb' },
+    { pts: [[240,360],[240,240]], color: '#dc2626' }
+  );
+  tris.forEach(t => {
+    ctx.beginPath(); ctx.moveTo(300, 300);
+    ctx.lineTo(t.pts[0][0], t.pts[0][1]); ctx.lineTo(t.pts[1][0], t.pts[1][1]);
+    ctx.closePath(); ctx.fillStyle = t.color; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+  });
 
+  // 5. رسم الجنود بشكل بيدق Ludo Club الحقيقي (Pawn 3D)
   let validPieces = (!canRoll && !isWalking) ? getValidPieces(players[currentTurn], diceValue) : new Array();
+  
   players.forEach((p, pIdx) => p.pieces.forEach((step, idx) => {
-    let coords = getPieceCoords(pIdx, idx, step), x = coords[0] + (step !== -1 ? (idx % 2 === 0 ? -4 : 4) : 0), y = coords[1] + (step !== -1 ? (idx < 2 ? -4 : 4) : 0);
-    if (pIdx === currentTurn && validPieces.includes(idx)) { ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fillStyle = 'rgba(245, 158, 11, 0.45)'; ctx.fill(); }
-    ctx.beginPath(); ctx.arc(x, y + 3, 14, 0, Math.PI * 2); ctx.fillStyle = p.dark; ctx.fill();
-    ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fillStyle = p.color; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fff'; ctx.stroke();
-    ctx.beginPath(); ctx.arc(x - 3, y - 3, 4, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.fill();
+    let coords = getPieceCoords(pIdx, idx, step);
+    let x = coords[0] + (step !== -1 ? (idx % 2 === 0 ? -4 : 4) : 0);
+    let y = coords[1] + (step !== -1 ? (idx < 2 ? -4 : 4) : 0);
+
+    // هالة ذهبية حول الجندي المتاح للتحريك
+    if (pIdx === currentTurn && validPieces.includes(idx)) {
+      ctx.beginPath();
+      ctx.arc(x, y, 21, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.45)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#f59e0b';
+      ctx.stroke();
+    }
+
+    drawLudoPawn(x, y, p.color, p.dark);
   }));
+}
+
+// دالة رسم بيدق Ludo Club ثلاثي الأبعاد
+function drawLudoPawn(x, y, mainColor, darkColor) {
+  // ظل البيدق على الأرض
+  ctx.beginPath();
+  ctx.ellipse(x, y + 12, 12, 5, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.fill();
+
+  // جسم البيدق المخروطي (القاعدة)
+  ctx.beginPath();
+  ctx.moveTo(x - 11, y + 11);
+  ctx.quadraticCurveTo(x - 8, y - 2, x, y - 4);
+  ctx.quadraticCurveTo(x + 8, y - 2, x + 11, y + 11);
+  ctx.closePath();
+  ctx.fillStyle = mainColor;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#ffffff';
+  ctx.stroke();
+
+  // رأس البيدق الدائرية
+  ctx.beginPath();
+  ctx.arc(x, y - 8, 7.5, 0, Math.PI * 2);
+  ctx.fillStyle = mainColor;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#ffffff';
+  ctx.stroke();
+
+  // لمعة بيضاء على الرأس
+  ctx.beginPath();
+  ctx.arc(x - 2.5, y - 10, 2.5, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+  ctx.fill();
 }
 
 function fillCell(r, c, color) { ctx.fillStyle = color; ctx.fillRect(c * CELL + 1, r * CELL + 1, CELL - 2, CELL - 2); }
