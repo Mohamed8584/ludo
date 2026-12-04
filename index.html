@@ -8,29 +8,70 @@
 </head>
 <body>
 
-  <!-- شاشة اختيار المود -->
+  <!-- شاشة البداية -->
   <div id="lobby">
-    <h1>🎲 ليدو الفرق PRO</h1>
-    <p class="subtitle">نظام تحالف حقيقي: احمِ زميلك واكسبوا معاً!</p>
+    <div class="logo-crown">👑</div>
+    <h1>ليدو الفرق PRO</h1>
+    <p class="subtitle">تحالف مع زميلك، احموا بعض، واكسبوا الجيم!</p>
     <button class="mode-btn btn-2v2" onclick="startGame('2v2')">🛡️ مود 2 ضد 2 (تحالف وحماية)</button>
     <button class="mode-btn btn-ffa" onclick="startGame('FFA')">⚔️ مود الكل ضد الكل (FFA)</button>
   </div>
 
-  <!-- شاشة اللعبة -->
+  <!-- شاشة اللعب -->
   <div id="game-container">
-    <div class="header-bar">
-      <div id="turn-badge" class="turn-badge">دور: الأحمر</div>
-      <div id="team-label" class="team-text"></div>
-      <button class="exit-btn" onclick="location.reload()">خروج</button>
+    <div class="top-nav">
+      <div id="team-label" class="team-pill">فريق: الأحمر + الأخضر</div>
+      <button class="exit-btn" onclick="location.reload()">✖ خروج</button>
     </div>
 
-    <canvas id="board" width="600" height="600"></canvas>
+    <!-- الصف العلوي: الأحمر والأخضر -->
+    <div class="players-row">
+      <!-- اللاعب 0: الأحمر -->
+      <div class="player-pod red-pod" id="pod-0">
+        <div class="player-info">
+          <span class="dot red-dot"></span>
+          <span class="p-name">الأحمر</span>
+        </div>
+        <button class="dice-btn" id="dice-btn-0" onclick="rollDice(0)">🎲</button>
+      </div>
 
-    <div class="controls-bar">
-      <button id="roll-btn" onclick="rollDice()">ارمي النرد 🎲</button>
-      <div id="dice-display" class="dice-box">?</div>
+      <!-- اللاعب 1: الأخضر -->
+      <div class="player-pod green-pod" id="pod-1">
+        <div class="player-info">
+          <span class="dot green-dot"></span>
+          <span class="p-name">الأخضر</span>
+        </div>
+        <button class="dice-btn" id="dice-btn-1" onclick="rollDice(1)">🎲</button>
+      </div>
     </div>
-    <div id="status-log">اضغط على "ارمي النرد" لبدء اللعب</div>
+
+    <!-- البوردة في المنتصف -->
+    <div class="board-wrapper">
+      <canvas id="board" width="600" height="600"></canvas>
+    </div>
+
+    <!-- الصف السفلي: الأزرق والأصفر -->
+    <div class="players-row">
+      <!-- اللاعب 3: الأزرق (تحت الأحمر) -->
+      <div class="player-pod blue-pod" id="pod-3">
+        <div class="player-info">
+          <span class="dot blue-dot"></span>
+          <span class="p-name">الأزرق</span>
+        </div>
+        <button class="dice-btn" id="dice-btn-3" onclick="rollDice(3)">🎲</button>
+      </div>
+
+      <!-- اللاعب 2: الأصفر (تحت الأخضر) -->
+      <div class="player-pod yellow-pod" id="pod-2">
+        <div class="player-info">
+          <span class="dot yellow-dot"></span>
+          <span class="p-name">الأصفر</span>
+        </div>
+        <button class="dice-btn" id="dice-btn-2" onclick="rollDice(2)">🎲</button>
+      </div>
+    </div>
+
+    <div id="status-log">اضغط على النرد المضيء لبدء اللعب</div>
   </div>
 
   <script src="script.js"></script>

@@ -1,6 +1,6 @@
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
-const CELL = 40; // 15x15 grid = 600px
+const CELL = 40;
 
 let gameMode = '2v2';
 let currentTurn = 0;
@@ -8,7 +8,6 @@ let diceValue = 0;
 let canRoll = true;
 let players = [];
 
-// مسار البوردة الحقيقي (52 خانة بإحداثيات الشبكة 15x15)
 const MAIN_PATH = [
   [6,1],[6,2],[6,3],[6,4],[6,5],
   [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
@@ -24,32 +23,30 @@ const MAIN_PATH = [
   [7,0],[6,0]
 ];
 
-// مسارات الفوز الداخلية لكل لون
 const HOME_PATHS = [
-  [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],       // أحمر
-  [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],       // أخضر
-  [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],   // أصفر
-  [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]    // أزرق
+  [[7,1],[7,2],[7,3],[7,4],[7,5],[7,6]],
+  [[1,7],[2,7],[3,7],[4,7],[5,7],[6,7]],
+  [[7,13],[7,12],[7,11],[7,10],[7,9],[7,8]],
+  [[13,7],[12,7],[11,7],[10,7],[9,7],[8,7]]
 ];
 
-// إحداثيات البيوت الأربعة للقطع
 const BASE_SPOTS = [
-  [[2,2],[2,3],[3,2],[3,3]],         // أحمر
-  [[2,11],[2,12],[3,11],[3,12]],     // أخضر
-  [[11,11],[11,12],[12,11],[12,12]], // أصفر
-  [[11,2],[11,3],[12,2],[12,3]]      // أزرق
+  [[2,2],[2,3],[3,2],[3,3]],
+  [[2,11],[2,12],[3,11],[3,12]],
+  [[11,11],[11,12],[12,11],[12,12]],
+  [[11,2],[11,3],[12,2],[12,3]]
 ];
 
-// خانات النجوم الآمنة
+// الخانات الآمنة (النجوم + نقاط البداية)
 const SAFE_INDICES = [0, 8, 13, 21, 26, 34, 39, 47];
 
 function startGame(mode) {
   gameMode = mode;
   players = [
-    { id: 0, name: 'الأحمر', color: '#ef4444', team: 1, offset: 0, pieces: [-1, -1, -1, -1] },
-    { id: 1, name: 'الأخضر', color: '#22c55e', team: mode === '2v2' ? 1 : 2, offset: 13, pieces: [-1, -1, -1, -1] },
-    { id: 2, name: 'الأصفر', color: '#eab308', team: mode === '2v2' ? 2 : 3, offset: 26, pieces: [-1, -1, -1, -1] },
-    { id: 3, name: 'الأزرق', color: '#3b82f6', team: mode === '2v2' ? 2 : 4, offset: 39, pieces: [-1, -1, -1, -1] }
+    { id: 0, name: 'الأحمر', color: '#ef4444', dark: '#991b1b', team: 1, offset: 0, pieces: [-1, -1, -1, -1] },
+    { id: 1, name: 'الأخضر', color: '#22c55e', dark: '#166534', team: mode === '2v2' ? 1 : 2, offset: 13, pieces: [-1, -1, -1, -1] },
+    { id: 2, name: 'الأصفر', color: '#eab308', dark: '#854d0e', team: mode === '2v2' ? 2 : 3, offset: 26, pieces: [-1, -1, -1, -1] },
+    { id: 3, name: 'الأزرق', color: '#3b82f6', dark: '#1e40af', team: mode === '2v2' ? 2 : 4, offset: 39, pieces: [-1, -1, -1, -1] }
   ];
   document.getElementById('lobby').style.display = 'none';
   document.getElementById('game-container').style.display = 'flex';
@@ -57,36 +54,39 @@ function startGame(mode) {
   drawBoard();
 }
 
-function rollDice() {
-  if (!canRoll) return;
+function rollDice(playerId) {
+  // التأكد إن اللاعب اللي داس هو اللي عليه الدور
+  if (!canRoll || playerId !== currentTurn) return;
+  
   canRoll = false;
-  document.getElementById('roll-btn').disabled = true;
+  let btn = document.getElementById(`dice-btn-${playerId}`);
+  btn.disabled = true;
 
   let rolls = 0;
   let anim = setInterval(() => {
-    document.getElementById('dice-display').innerText = Math.floor(Math.random() * 6) + 1;
+    btn.innerText = Math.floor(Math.random() * 6) + 1;
     rolls++;
     if (rolls > 8) {
       clearInterval(anim);
-      finalizeRoll();
+      finalizeRoll(btn);
     }
   }, 50);
 }
 
-function finalizeRoll() {
+function finalizeRoll(btn) {
   diceValue = Math.floor(Math.random() * 6) + 1;
-  document.getElementById('dice-display').innerText = diceValue;
+  btn.innerText = diceValue;
 
   let p = players[currentTurn];
   let valid = getValidPieces(p, diceValue);
 
   if (valid.length === 0) {
     setLog(`❌ لا توجد حركة متاحة لـ ${p.name}`);
-    setTimeout(nextTurn, 1000);
+    setTimeout(nextTurn, 900);
   } else if (valid.length === 1) {
-    movePiece(p, valid[0]);
+    setTimeout(() => movePiece(p, valid[0]), 300);
   } else {
-    setLog(`👆 اضغط على القطعة التي تريد تحريكها (${diceValue} خطوات)`);
+    setLog(`👆 اختر قطعة لتحريكها (${diceValue} خطوات)`);
     drawBoard();
   }
 }
@@ -114,17 +114,15 @@ function movePiece(player, pieceIdx) {
 
   let newPos = player.pieces[pieceIdx];
 
-  // فحص الفوز الفوري للفريق
   if (player.pieces.every(s => s === 56)) {
     drawBoard();
     let msg = gameMode === '2v2'
-      ? `🏆 انتهت اللعبة! الفريق ${player.team === 1 ? '(الأحمر والأخضر)' : '(الأصفر والأزرق)'} فاز بالمباراة!`
+      ? `🏆 مبروك! الفريق ${player.team === 1 ? '(الأحمر والأخضر)' : '(الأصفر والأزرق)'} فاز بالمباراة!`
       : `🏆 مبروك! اللاعب ${player.name} فاز بالمباراة!`;
     setTimeout(() => { alert(msg); location.reload(); }, 200);
     return;
   }
 
-  // خوارزمية التحالف والحماية والأكل
   if (newPos >= 0 && newPos <= 50) {
     let gIdx = getGlobalIndex(player, newPos);
     if (!SAFE_INDICES.includes(gIdx)) {
@@ -141,7 +139,7 @@ function movePiece(player, pieceIdx) {
   if (extraTurn) {
     setLog(`🔥 ${player.name} حصل على رمية إضافية!`);
     canRoll = true;
-    document.getElementById('roll-btn').disabled = false;
+    document.getElementById(`dice-btn-${currentTurn}`).disabled = false;
   } else {
     nextTurn();
   }
@@ -159,7 +157,6 @@ function checkCollision(attacker, gIdx) {
     });
   });
 
-  // حماية الزميل: لو 2 أو أكتر من الفريق الخصم واقفين سوا ميموتوش
   if (enemies.length >= 2) {
     setLog(`🛡️ تحالف محمي! لا يمكن أكل القطع المزدوجة.`);
     return false;
@@ -177,83 +174,113 @@ function checkCollision(attacker, gIdx) {
 function nextTurn() {
   currentTurn = (currentTurn + 1) % 4;
   canRoll = true;
-  document.getElementById('roll-btn').disabled = false;
   updateUI();
   drawBoard();
 }
 
 function updateUI() {
   let p = players[currentTurn];
-  let badge = document.getElementById('turn-badge');
-  badge.innerText = `دور: ${p.name}`;
-  badge.style.backgroundColor = p.color;
+  
+  // تفعيل صندوق اللاعب اللي عليه الدور وتعطيل الباقي
+  for (let i = 0; i < 4; i++) {
+    let pod = document.getElementById(`pod-${i}`);
+    let btn = document.getElementById(`dice-btn-${i}`);
+    if (i === currentTurn) {
+      pod.classList.add('active-turn');
+      btn.disabled = false;
+      btn.innerText = '🎲';
+    } else {
+      pod.classList.remove('active-turn');
+      btn.disabled = true;
+      btn.innerText = '🎲';
+    }
+  }
+
   document.getElementById('team-label').innerText = gameMode === '2v2'
-    ? (p.team === 1 ? 'فريق: الأحمر + الأخضر' : 'فريق: الأصفر + الأزرق')
-    : 'نظام فردي';
+    ? (p.team === 1 ? '🛡️ فريق: الأحمر + الأخضر' : '🛡️ فريق: الأصفر + الأزرق')
+    : '⚔️ نظام فردي (الكل ضد الكل)';
+    
+  setLog(`دور ${p.name} - اضغط على النرد`);
 }
 
 function setLog(txt) {
   document.getElementById('status-log').innerText = txt;
 }
 
-// ================= رسم البوردة =================
+// ================= رسم البوردة بشكل احترافي =================
 function drawBoard() {
   ctx.clearRect(0, 0, 600, 600);
 
+  // شبكة المربعات
   for (let r = 0; r < 15; r++) {
     for (let c = 0; c < 15; c++) {
       ctx.strokeStyle = '#cbd5e1';
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.5;
       ctx.strokeRect(c * CELL, r * CELL, CELL, CELL);
     }
   }
 
+  // تلوين مسارات الفوز ونقاط البداية
   fillCells(HOME_PATHS[0], '#fca5a5'); fillCell(6, 1, '#ef4444');
   fillCells(HOME_PATHS[1], '#86efac'); fillCell(1, 8, '#22c55e');
   fillCells(HOME_PATHS[2], '#fde047'); fillCell(8, 13, '#eab308');
   fillCells(HOME_PATHS[3], '#93c5fd'); fillCell(13, 6, '#3b82f6');
 
+  // رسم النجوم الآمنة
   SAFE_INDICES.forEach(idx => {
     let [r, c] = MAIN_PATH[idx];
-    ctx.fillStyle = '#64748b';
-    ctx.font = '20px Arial';
-    ctx.fillText('★', c * CELL + 11, r * CELL + 27);
+    ctx.fillStyle = idx % 13 === 0 ? '#ffffff' : '#64748b';
+    ctx.font = 'bold 22px Arial';
+    ctx.fillText('★', c * CELL + 10, r * CELL + 28);
   });
 
-  drawBase(0, 0, '#ef4444');
-  drawBase(0, 9, '#22c55e');
-  drawBase(9, 9, '#eab308');
-  drawBase(9, 0, '#3b82f6');
+  // رسم البيوت الأربعة
+  drawBase(0, 0, '#ef4444', '#fee2e2');
+  drawBase(0, 9, '#22c55e', '#dcfce7');
+  drawBase(9, 9, '#eab308', '#fef9c3');
+  drawBase(9, 0, '#3b82f6', '#dbeafe');
 
   drawCenterTriangles();
 
+  // رسم القطع بتأثير 3D
   let validPieces = !canRoll ? getValidPieces(players[currentTurn], diceValue) : [];
 
   players.forEach((p, pIdx) => {
     p.pieces.forEach((step, idx) => {
       let [x, y] = getPieceCoords(pIdx, idx, step);
 
-      x += (idx % 2 === 0 ? -4 : 4);
-      y += (idx < 2 ? -4 : 4);
+      if (step !== -1) {
+        x += (idx % 2 === 0 ? -4 : 4);
+        y += (idx < 2 ? -4 : 4);
+      }
 
+      // حلقة مضيئة للقطع المتاحة للحركة
       if (pIdx === currentTurn && validPieces.includes(idx)) {
         ctx.beginPath();
-        ctx.arc(x, y, 18, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.arc(x, y, 20, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
         ctx.fill();
       }
 
+      // ظل القطعة
       ctx.beginPath();
-      ctx.arc(x, y, 13, 0, Math.PI * 2);
+      ctx.arc(x, y + 3, 14, 0, Math.PI * 2);
+      ctx.fillStyle = p.dark;
+      ctx.fill();
+
+      // جسم القطعة
+      ctx.beginPath();
+      ctx.arc(x, y, 14, 0, Math.PI * 2);
       ctx.fillStyle = p.color;
       ctx.fill();
       ctx.lineWidth = 2.5;
       ctx.strokeStyle = '#ffffff';
       ctx.stroke();
 
+      // لمعة علوية
       ctx.beginPath();
-      ctx.arc(x, y, 5, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.arc(x - 3, y - 3, 4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
       ctx.fill();
     });
   });
@@ -268,13 +295,26 @@ function fillCells(coords, color) {
   coords.forEach(([r, c]) => fillCell(r, c, color));
 }
 
-function drawBase(r, c, color) {
-  ctx.fillStyle = color;
+function drawBase(r, c, mainColor, lightColor) {
+  ctx.fillStyle = mainColor;
   ctx.fillRect(c * CELL, r * CELL, 6 * CELL, 6 * CELL);
+  
   ctx.fillStyle = '#ffffff';
   ctx.beginPath();
-  ctx.roundRect((c + 1) * CELL, (r + 1) * CELL, 4 * CELL, 4 * CELL, 16);
+  ctx.roundRect((c + 1) * CELL, (r + 1) * CELL, 4 * CELL, 4 * CELL, 20);
   ctx.fill();
+
+  // دوائر أماكن وقوف القطع جوه البيت
+  const spots = [[r+2, c+2], [r+2, c+3], [r+3, c+2], [r+3, c+3]];
+  spots.forEach(([sr, sc]) => {
+    ctx.beginPath();
+    ctx.arc(sc * CELL + CELL/2, sr * CELL + CELL/2, 16, 0, Math.PI * 2);
+    ctx.fillStyle = lightColor;
+    ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = mainColor;
+    ctx.stroke();
+  });
 }
 
 function drawCenterTriangles() {
@@ -293,6 +333,9 @@ function drawCenterTriangles() {
     ctx.closePath();
     ctx.fillStyle = t.color;
     ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
   });
 }
 
@@ -313,19 +356,3 @@ function getPieceCoords(pIdx, pieceIdx, step) {
 canvas.addEventListener('click', (e) => {
   if (canRoll) return;
   const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  const clickX = (e.clientX - rect.left) * scaleX;
-  const clickY = (e.clientY - rect.top) * scaleY;
-
-  let p = players[currentTurn];
-  let valid = getValidPieces(p, diceValue);
-
-  for (let idx of valid) {
-    let [px, py] = getPieceCoords(currentTurn, idx, p.pieces[idx]);
-    if (Math.hypot(clickX - px, clickY - py) <= 22) {
-      movePiece(p, idx);
-      break;
-    }
-  }
-});
