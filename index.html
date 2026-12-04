@@ -10,57 +10,26 @@
 
   <div id="lobby">
     <div class="club-logo">👑 LUDO CLUB</div>
-    <p class="subtitle">نسخة التحالفات (2 ضد 2) واللعب الفردي</p>
-    <button class="mode-btn btn-2v2" onclick="startGame('2v2')">🛡️ 2 ضد 2 (الأحمر+الأخضر ضد الأصفر+الأزرق)</button>
-    <button class="mode-btn btn-ffa" onclick="startGame('FFA')">⚔️ الكل ضد الكل (FFA)</button>
+    <p class="subtitle">تحالف مع زميلك، احموا بعض، واكسبوا الجيم!</p>
+    <button class="mode-btn btn-2v2" onclick="startGame('2v2')">🛡️ مود 2 ضد 2 (الأحمر+الأخضر ضد الأصفر+الأزرق)</button>
+    <button class="mode-btn btn-ffa" onclick="startGame('FFA')">⚔️ مود الكل ضد الكل (FFA)</button>
   </div>
 
   <div id="game-container">
     <div class="top-bar">
       <span id="team-label">فريق: الأحمر + الأخضر</span>
-      <button class="exit-btn" onclick="location.reload()">خروج ✖</button>
+      <span id="turn-label">دور: الأحمر</span>
+      <button class="exit-btn" onclick="location.reload()">✖</button>
     </div>
 
-    <!-- الصف العلوي: الأحمر والأخضر -->
-    <div class="players-row">
-      <div class="club-pod red-pod" id="pod-0">
-        <div class="avatar">🔴</div>
-        <div class="p-title">الأحمر</div>
-        <div class="dice-dock" id="dock-0"></div>
-      </div>
-
-      <div class="club-pod green-pod" id="pod-1">
-        <div class="dice-dock" id="dock-1"></div>
-        <div class="p-title">الأخضر</div>
-        <div class="avatar">🟢</div>
-      </div>
-    </div>
-
-    <!-- البوردة -->
+    <!-- البوردة جواها النرد الواحد اللي بيتنقل بين البيوت -->
     <div class="board-frame">
       <canvas id="board" width="600" height="600"></canvas>
-    </div>
-
-    <!-- الصف السفلي: الأزرق والأصفر -->
-    <div class="players-row">
-      <div class="club-pod blue-pod" id="pod-3">
-        <div class="avatar">🔵</div>
-        <div class="p-title">الأزرق</div>
-        <div class="dice-dock" id="dock-3"></div>
-      </div>
-
-      <div class="club-pod yellow-pod" id="pod-2">
-        <div class="dice-dock" id="dock-2"></div>
-        <div class="p-title">الأصفر</div>
-        <div class="avatar">🟡</div>
-      </div>
+      <div id="master-dice" class="dice-3d" onclick="rollDice()">🎲</div>
     </div>
 
     <div id="status-log">اضغط على النرد للبدء</div>
   </div>
-
-  <!-- النرد الواحد المتحرك -->
-  <div id="master-dice" class="dice-3d" onclick="rollDice()">🎲</div>
 
   <script src="script.js"></script>
 </body>
