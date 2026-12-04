@@ -3,67 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ليدو الفرق | Ludo Teams Pro</title>
+  <title>Ludo Club Teams</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <div id="lobby">
-    <div class="logo-crown">👑</div>
-    <h1>ليدو الفرق PRO</h1>
-    <p class="subtitle">تحالف مع زميلك، احموا بعض، واكسبوا الجيم!</p>
-    <button class="mode-btn btn-2v2" onclick="startGame('2v2')">🛡️ مود 2 ضد 2 (تحالف وحماية)</button>
-    <button class="mode-btn btn-ffa" onclick="startGame('FFA')">⚔️ مود الكل ضد الكل (FFA)</button>
+    <div class="club-logo">👑 LUDO CLUB</div>
+    <p class="subtitle">نسخة التحالفات (2 ضد 2) واللعب الفردي</p>
+    <button class="mode-btn btn-2v2" onclick="startGame('2v2')">🛡️ 2 ضد 2 (الأحمر+الأخضر ضد الأصفر+الأزرق)</button>
+    <button class="mode-btn btn-ffa" onclick="startGame('FFA')">⚔️ الكل ضد الكل (FFA)</button>
   </div>
 
   <div id="game-container">
-    <div class="top-nav">
-      <div id="team-label" class="team-pill">فريق: الأحمر + الأخضر</div>
-      <button class="exit-btn" onclick="location.reload()">✖ خروج</button>
+    <div class="top-bar">
+      <span id="team-label">فريق: الأحمر + الأخضر</span>
+      <button class="exit-btn" onclick="location.reload()">خروج ✖</button>
     </div>
 
+    <!-- الصف العلوي: الأحمر والأخضر -->
     <div class="players-row">
-      <div class="player-pod red-pod" id="pod-0">
-        <div class="player-info">
-          <span class="dot red-dot"></span>
-          <span class="p-name">الأحمر</span>
-        </div>
-        <button class="dice-btn" id="dice-btn-0" onclick="rollDice(0)">🎲</button>
+      <div class="club-pod red-pod" id="pod-0">
+        <div class="avatar">🔴</div>
+        <div class="p-title">الأحمر</div>
+        <div class="dice-dock" id="dock-0"></div>
       </div>
 
-      <div class="player-pod green-pod" id="pod-1">
-        <div class="player-info">
-          <span class="dot green-dot"></span>
-          <span class="p-name">الأخضر</span>
-        </div>
-        <button class="dice-btn" id="dice-btn-1" onclick="rollDice(1)">🎲</button>
+      <div class="club-pod green-pod" id="pod-1">
+        <div class="dice-dock" id="dock-1"></div>
+        <div class="p-title">الأخضر</div>
+        <div class="avatar">🟢</div>
       </div>
     </div>
 
-    <div class="board-wrapper">
+    <!-- البوردة -->
+    <div class="board-frame">
       <canvas id="board" width="600" height="600"></canvas>
     </div>
 
+    <!-- الصف السفلي: الأزرق والأصفر -->
     <div class="players-row">
-      <div class="player-pod blue-pod" id="pod-3">
-        <div class="player-info">
-          <span class="dot blue-dot"></span>
-          <span class="p-name">الأزرق</span>
-        </div>
-        <button class="dice-btn" id="dice-btn-3" onclick="rollDice(3)">🎲</button>
+      <div class="club-pod blue-pod" id="pod-3">
+        <div class="avatar">🔵</div>
+        <div class="p-title">الأزرق</div>
+        <div class="dice-dock" id="dock-3"></div>
       </div>
 
-      <div class="player-pod yellow-pod" id="pod-2">
-        <div class="player-info">
-          <span class="dot yellow-dot"></span>
-          <span class="p-name">الأصفر</span>
-        </div>
-        <button class="dice-btn" id="dice-btn-2" onclick="rollDice(2)">🎲</button>
+      <div class="club-pod yellow-pod" id="pod-2">
+        <div class="dice-dock" id="dock-2"></div>
+        <div class="p-title">الأصفر</div>
+        <div class="avatar">🟡</div>
       </div>
     </div>
 
-    <div id="status-log">اضغط على النرد المضيء لبدء اللعب</div>
+    <div id="status-log">اضغط على النرد للبدء</div>
   </div>
+
+  <!-- النرد الواحد المتحرك -->
+  <div id="master-dice" class="dice-3d" onclick="rollDice()">🎲</div>
 
   <script src="script.js"></script>
 </body>
