@@ -1,3 +1,71 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ليدو الفرق | Ludo Teams Pro</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="lobby">
+    <div class="logo-crown">👑</div>
+    <h1>ليدو الفرق PRO</h1>
+    <p class="subtitle">تحالف مع زميلك، احموا بعض، واكسبوا الجيم!</p>
+    <button class="mode-btn btn-2v2" onclick="startGame('2v2')">🛡️ مود 2 ضد 2 (تحالف وحماية)</button>
+    <button class="mode-btn btn-ffa" onclick="startGame('FFA')">⚔️ مود الكل ضد الكل (FFA)</button>
+  </div>
+
+  <div id="game-container">
+    <div class="top-nav">
+      <div id="team-label" class="team-pill">فريق: الأحمر + الأخضر</div>
+      <button class="exit-btn" onclick="location.reload()">✖ خروج</button>
+    </div>
+
+    <div class="players-row">
+      <div class="player-pod red-pod" id="pod-0">
+        <div class="player-info">
+          <span class="dot red-dot"></span>
+          <span class="p-name">الأحمر</span>
+        </div>
+        <button class="dice-btn" id="dice-btn-0" onclick="rollDice(0)">🎲</button>
+      </div>
+
+      <div class="player-pod green-pod" id="pod-1">
+        <div class="player-info">
+          <span class="dot green-dot"></span>
+          <span class="p-name">الأخضر</span>
+        </div>
+        <button class="dice-btn" id="dice-btn-1" onclick="rollDice(1)">🎲</button>
+      </div>
+    </div>
+
+    <div class="board-wrapper">
+      <canvas id="board" width="600" height="600"></canvas>
+    </div>
+
+    <div class="players-row">
+      <div class="player-pod blue-pod" id="pod-3">
+        <div class="player-info">
+          <span class="dot blue-dot"></span>
+          <span class="p-name">الأزرق</span>
+        </div>
+        <button class="dice-btn" id="dice-btn-3" onclick="rollDice(3)">🎲</button>
+      </div>
+
+      <div class="player-pod yellow-pod" id="pod-2">
+        <div class="player-info">
+          <span class="dot yellow-dot"></span>
+          <span class="p-name">الأصفر</span>
+        </div>
+        <button class="dice-btn" id="dice-btn-2" onclick="rollDice(2)">🎲</button>
+      </div>
+    </div>
+
+    <div id="status-log">اضغط على النرد المضيء لبدء اللعب</div>
+  </div>
+
+<script>
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const CELL = 40;
@@ -273,80 +341,3 @@ function drawBoard() {
     });
   });
 }
-
-function fillCell(r, c, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(c * CELL + 1, r * CELL + 1, CELL - 2, CELL - 2);
-}
-
-function fillCells(coords, color) {
-  coords.forEach(item => fillCell(item[0], item[1], color));
-}
-
-function drawBase(r, c, mainColor, lightColor) {
-  ctx.fillStyle = mainColor;
-  ctx.fillRect(c * CELL, r * CELL, 6 * CELL, 6 * CELL);
-  
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.roundRect((c + 1) * CELL, (r + 1) * CELL, 4 * CELL, 4 * CELL, 20);
-  ctx.fill();
-
-  const spots = new Array([r+2, c+2], [r+2, c+3], [r+3, c+2], [r+3, c+3]);
-  spots.forEach(s => {
-    ctx.beginPath();
-    ctx.arc(s[1] * CELL + CELL/2, s[0] * CELL + CELL/2, 16, 0, Math.PI * 2);
-    ctx.fillStyle = lightColor;
-    ctx.fill();
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = mainColor;
-    ctx.stroke();
-  });
-}
-
-function drawCenterTriangles() {
-  const cx = 300, cy = 300;
-  const tris = new Array(
-    { pts: [[240,240],[360,240]], color: '#22c55e' },
-    { pts: [[360,240],[360,360]], color: '#eab308' },
-    { pts: [[360,360],[240,360]], color: '#3b82f6' },
-    { pts: [[240,360],[240,240]], color: '#ef4444' }
-  );
-  tris.forEach(t => {
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(t.pts[0][0], t.pts[0][1]);
-    ctx.lineTo(t.pts[1][0], t.pts[1][1]);
-    ctx.closePath();
-    ctx.fillStyle = t.color;
-    ctx.fill();
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-  });
-}
-
-function getPieceCoords(pIdx, pieceIdx, step) {
-  let r, c;
-  if (step === -1) {
-    r = BASE_SPOTS[pIdx][pieceIdx][0];
-    c = BASE_SPOTS[pIdx][pieceIdx][1];
-  } else if (step <= 50) {
-    let gIdx = getGlobalIndex(players[pIdx], step);
-    r = MAIN_PATH[gIdx][0];
-    c = MAIN_PATH[gIdx][1];
-  } else {
-    let homeStep = Math.min(step - 51, 5);
-    r = HOME_PATHS[pIdx][homeStep][0];
-    c = HOME_PATHS[pIdx][homeStep][1];
-  }
-  return new Array(c * CELL + CELL / 2, r * CELL + CELL / 2);
-}
-
-canvas.addEventListener('click', (e) => {
-  if (canRoll) return;
-  const rect = canvas.getBoundingClientRect();
-  const scaleX = canvas.width / rect.width;
-  const scaleY = canvas.height / rect.height;
-  const clickX = (e.clientX - rect.left) * scaleX;
-  const clickY = (e.clientY - rect.top) * scaleY;
